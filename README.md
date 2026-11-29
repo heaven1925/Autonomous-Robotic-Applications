@@ -148,6 +148,53 @@ Adım adım kullanım: [11_ExplorationMapping/USER_GUIDE.md](11_ExplorationMappi
 3. Gauss sensör kalibrasyonunu yapmak.
 4. Dört yöntemi dört haritada gerçek robotta koşturup üç ölçütle karşılaştırmak.
 
+## Yeni oturumda devam etmek için
+
+Bu bölüm, çalışmaya başka bir oturumda (ya da başka bir bilgisayarda) kalındığı yerden devam edecek kişi içindir. Güncel durum 29.11.2026 itibarıyla yukarıdaki [Durum](#durum-27112026) bölümündeki gibidir; o tarihten sonra kod değişmedi.
+
+**Nereden başlanır**
+
+1. Bu dosya, sonra [11_ExplorationMapping/README.md](11_ExplorationMapping/README.md) (yöntemler, sonuçlar, açık konular §7 – §9) ve [USER_GUIDE.md](11_ExplorationMapping/USER_GUIDE.md) (launcher'ın adım adım kullanımı).
+2. `.\run.ps1 launcher` ile launcher'ı derleyip açın; simülasyon modunda donanım gerekmez.
+3. Sıradaki iş gerçek robot denemeleridir: yukarıdaki "Sıradaki adımlar" listesi.
+
+**Derleme (elle)**
+
+`run.ps1` derlemeyi kendisi yapar. Yalnız derlemek için, Visual Studio ortamı yüklenmiş bir kabukta:
+
+```powershell
+cmake --preset x64-release
+cmake --build --preset x64-release --target ExploreLauncher     # ya da Explore_Frontier, Explore_BFS, Explore_Random, Explore_TSP
+```
+
+Ortam yüklü değilse önce `vcvars64.bat` çalıştırılır (bu bilgisayarda: `C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat`). Çıktı: `out/build/x64-release/`.
+
+**Değişiklikten sonra kontrol**
+
+- Release ve debug uyarısız derlenmeli.
+- Ortak çekirdeğe (`common/`) dokunulduysa 11_01 Frontier'ın sonucu değişmemeli: map3, seed 2026 → 376,7 s, 19,0 m, 57 doğru / 0 yanlış / 6 kararsız.
+- Launcher'ın arayüzü, pencere açmadan ekran görüntüsü alınarak denenebilir. Deneme seçenekleri (`main.cpp` sonunda):
+
+| Seçenek | Etki |
+|---|---|
+| `--screenshot <png> --delay <s>` | Belirtilen süre sonra pencerenin görüntüsünü kaydedip kapanır |
+| `--tab <0..3>` | Açılış sekmesi: Çalıştır, Karşılaştırma, Geçmiş, Haritalar |
+| `--real`, `--kobuki <COMx>`, `--arduino <COMx>` | Gerçek robot modu ve portlar |
+| `--cal`, `--drive`, `--preflight` | Kalibrasyon, elle sürüş ya da hazırlık kontrolü panelini açar |
+| `--auto-cal <s>`, `--verify <cm>`, `--pins <t,e>`, `--cal-file <txt>` | Kalibrasyonu, doğrulamayı ve pin yazmayı kendiliğinden başlatır |
+| `--auto-start`, `--stop-after <s>` | Koşuyu başlatır / süre sonunda durdurur |
+| `--report` | Yalnız karşılaştırma raporunu yazar |
+
+- Gerçek donanım olmadan seri port denemesi: com0com sanal port çifti (bu bilgisayarda COM5 ↔ COM6) ve karşı uçta Kobuki / Arduino gibi davranan küçük programlar kullanıldı. Bu sahte cihaz programları **depoda yok**; gerekirse yeniden yazılmalıdır (Arduino tarafı: ~10 Hz `{"l":-1,"f":40,"r":-1,"us":2332}` satırları, `?` ve `PINS t e` komutları; Kobuki tarafı: `AA 55` başlıklı, XOR sağlamalı geri bildirim paketleri, ~50 Hz).
+
+**Dikkat edilecekler**
+
+- Kaynak dosyalar UTF-8 ve CRLF satır sonludur; Türkçe karakter içerir. Toplu düzenleme yaparken ikisini de koruyun.
+- Launcher, hazır denetim (kontrol) kullanmaz: her şey GDI+ ile çizilir, tıklama alanları elle tutulur. Yeni düğme eklerken çizim ve `act()` içindeki işleyici birlikte eklenir.
+- `sensor_calibration.txt` gerçek modda bütün `Explore_*.exe` programlarınca okunur (`--range-cal`). Dosya yoksa ölçek 1,0 alınır ve uyarı yazılır.
+- `11_ExplorationMapping/results/` ve `output/` git'e girmez; koşu geçmişi ve kayıtlar yalnız yerel bilgisayarda durur.
+- arduino-cli bu bilgisayarda **kurulu değil** (`.tools/` klasörü yok). Launcher'daki yükleme düğmesi kurulumdan sonra çalışır.
+
 ## Depo düzeni
 
 ```text
